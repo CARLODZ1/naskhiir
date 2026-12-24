@@ -1,48 +1,21 @@
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    function donor(ph) { return get(/databases/$(db)/documents/users/$(ph)).data; }
-    function linked(ph) {
-      return exists(/databases/$(db)/documents/links/$(request.auth.uid))
-        && get(/databases/$(db)/documents/links/$(request.auth.uid)).data.ph == ph;
-    }
-    match /users/{ph} {
-      allow get: if request.auth != null;
-      allow create: if request.auth != null && ph.matches('0[567][0-9]{8}')
-        && request.resource.data.keys().hasOnly(['name','wil','hay','g'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 30
-        && request.resource.data.g in ['m','f'];
-      allow update: if request.auth != null && linked(ph)
-        && request.resource.data.keys().hasOnly(['name','wil','hay','g'])
-        && request.resource.data.name == resource.data.name
-        && request.resource.data.g in ['m','f']
-        && resource.data.get('g', request.resource.data.g) == request.resource.data.g;
-    }
-    match /links/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.name == donor(request.resource.data.ph).name;
-    }
-    match /posts/{id} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['c','t','d','img','ph','wil','hay','uid','ts','n','g'])
-        && request.resource.data.g == donor(request.resource.data.ph).g
-        && request.resource.data.n is string && request.resource.data.n.size() <= 30
-        && request.resource.data.uid == request.auth.uid
-        && linked(request.resource.data.ph)
-        && request.resource.data.ph.matches('0[567][0-9]{8}')
-        && request.resource.data.t is string && request.resource.data.t.size() <= 60
-        && request.resource.data.d is string && request.resource.data.d.size() <= 200
-        && request.resource.data.hay is string && request.resource.data.hay.size() <= 60
-        && request.resource.data.img is string && request.resource.data.img.size() < 400000
-        && request.resource.data.ts == request.time;
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
-        && request.resource.data.likes.size() == request.resource.data.likes.toSet().size()
-        && request.resource.data.likes.toSet().difference(resource.data.get('likes', []).toSet()).hasOnly([request.auth.uid])
-        && resource.data.get('likes', []).toSet().difference(request.resource.data.likes.toSet()).hasOnly([request.auth.uid]);
-      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || linked(resource.data.ph));
-    }
-  }
-}
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB1mewMgidlShGH3Nsdu75Vrqgnivx_h1c",
+  authDomain: "nase-kirr.firebaseapp.com",
+  projectId: "nase-kirr",
+  storageBucket: "nase-kirr.firebasestorage.app",
+  messagingSenderId: "308222096402",
+  appId: "1:308222096402:web:9e06ad75d9625caef9d4cb",
+  measurementId: "G-JMTR2L3YN1"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
