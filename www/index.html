@@ -129,19 +129,19 @@ nav #add .ic{background:none;color:#fff;width:34px;height:34px;padding:0}
 <section id="choose" class="hello" hidden>
 <h1>مرحبا بيك</h1>
 <button class="main wide" id="guest">دخول كزائر</button>
-<button class="wide" id="donor">دخول كمتبرع</button>
+<button class="wide" id="donor">دخول بـ Google (متبرع)</button>
 </section>
 <section id="setup" hidden>
 <h1><img class="brand onlight" src="logo.png" alt="ناس الخير"><img class="brand ondark" src="logo-dark.png" alt="ناس الخير"></h1>
 <p>عندك حاجة ما تسحقهاش؟ اعرضها لناس حومتك.</p>
 <label for="nm">الاسم</label><input id="nm" maxlength="30" placeholder="مثلا: أمين">
-<label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" placeholder="0550123456" dir="ltr">
+
 <div id="loc" hidden><label for="gen">الجنس</label><select id="gen"><option value="">اختار</option><option value="m">رجل</option><option value="f">امرأة</option></select>
 <label for="wil">الولاية</label><select id="wil"></select>
 <label for="hay">الحي أو البلدية</label><select id="hay"></select><input id="hay2" aria-label="اسم الحي" placeholder="اكتب اسم الحي تاعك" style="margin-top:8px" hidden>
 </div>
 <p id="err" role="alert"></p>
-<button class="main wide" id="save">دخول كمتبرع</button>
+<button class="main wide" id="save">أكمل</button>
 </section>
 
 <section id="feed" hidden>
@@ -159,14 +159,15 @@ nav #add .ic{background:none;color:#fff;width:34px;height:34px;padding:0}
 <label for="ttl">واش راك تعرض؟</label><input id="ttl" maxlength="60" placeholder="مثلا: خزانة في حالة مليحة">
 <label for="desc">تفاصيل</label><textarea id="desc" rows="3" maxlength="200"></textarea>
 <label for="img">صورة</label><input id="img" type="file" accept="image/*">
+<label for="pph">رقم الهاتف للتواصل</label><input id="pph" type="tel" inputmode="numeric" maxlength="14" placeholder="0550123456" dir="ltr">
 <p id="err2" role="alert" style="color:#d4432f"></p>
 <button class="main wide" id="pub">انشر</button>
 </section>
 </main>
 <dialog id="ct" style="width:min(320px,90vw);border:0;border-radius:18px;background:var(--card);color:var(--ink);text-align:center;padding:20px"></dialog>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 const W='أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,عين صالح,عين قزام,تقرت,جانت,المغير,المنيعة,آفلو,بريكة,القنطرة,بئر العاتر,العريشة,قصر الشلالة,عين وسارة,مسعد,قصر البخاري,بوسعادة,الأبيض سيدي الشيخ'.split(',');
@@ -185,7 +186,7 @@ const ic=k=>C[k]||I[k]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-let me=load('nk_me',null),posts=[],cat='الكل',near=true;
+let me=load('nk_me2',null),posts=[],cat='الكل',near=true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').toLowerCase();
 W.forEach((w,i)=>['wil','gwil'].forEach(id=>$(id).add(new Option((i+1)+' - '+w,w))));
@@ -244,7 +245,7 @@ const M=Object.fromEntries(`أدرار:تيمي,رقان,أولف,فنوغيل
 function fillHay(sel){
   const w=$('wil').value,list=[...new Set(['وسط المدينة',...(H[w]||M[w]||'').split(',').filter(x=>x&&x!=='وسط المدينة'),...(load('nk_hay',{})[w]||[])])];
   $('hay').innerHTML='<option value="">اختار الحي</option>'+list.map(h=>`<option>${esc(h)}</option>`).join('')+'<option value="+">حي آخر، نكتبو</option>';
-  if(sel)$('hay').value=sel;
+  if(sel&&sel!=='+'){if(!list.includes(sel))$('hay').add(new Option(sel,sel),$('hay').options.length-1);$('hay').value=sel}
   $('hay2').hidden=true;$('hay2').value='';
 }
 $('wil').onchange=()=>fillHay();
@@ -266,8 +267,15 @@ function listen(){
     render();
   },()=>{wil=null;$('list').innerHTML='<p>ما قدرناش نجيبو المنشورات.</p>'});
 }
-firebase.auth().onAuthStateChanged(u=>{if(u){uid=u.uid;listen();if(me&&me.name)putDonor(me).catch(()=>{})}});
-firebase.auth().signInAnonymously().catch(()=>$('err').textContent='ما كاينش اتصال بـ Firebase');
+const isG=u=>!!u&&u.providerData.some(p=>p.providerId==='google.com');
+firebase.auth().onAuthStateChanged(u=>{
+  if(!u){uid=null;signIn();return}
+  uid=u.uid;wil=null;
+  if(me&&!me.guest&&!isG(u)){me=null;store('nk_me2',null);show('choose')}
+  listen();
+});
+const signIn=()=>firebase.auth().signInAnonymously().catch(()=>$('err').textContent='ما كاينش اتصال بـ Firebase');
+addEventListener('online',()=>{if(!uid){$('err').textContent='';signIn()}});
 function render(){
   listen();
   $('where').innerHTML=ic('pin')+' '+esc(me.guest?'زائر: '+(me.wil||'كل الولايات'):me.wil+'، '+me.hay);
@@ -276,45 +284,32 @@ function render(){
   $('cats').innerHTML=['الكل',...Object.keys(C)].map(c=>`<button class="${c===cat?'on':''}" data-c="${c}">${ic(c)} ${c}</button>`).join('');
   $('near').className=near?'on':'';$('all').className=near&&!me.guest?'':'on';
   $('near').textContent=me.hay||'';$('all').textContent=me.wil||'كل الولايات';
-  const list=posts.filter(p=>(me.guest&&(!me.wil||p.wil===me.wil)||!me.guest&&p.wil===me.wil&&(!near||norm(p.hay)===norm(me.hay)))&&(cat==='الكل'||p.c===cat)&&(!!me.g&&p.g===me.g||!!p.ph&&p.ph===me.ph));
-  $('list').innerHTML=list.map(p=>`<article class="post"><div class="pic">${p.img?`<img src="${p.img}" alt="">`:ic(p.c)}</div><div class="body"><b>${esc(p.t)}</b><small>${esc(p.d)}</small><small>${p.n?esc(p.n)+'، ':''}${me.guest&&!me.wil&&p.wil?esc(p.wil)+'، ':''}${esc(p.hay||'')}</small><button class="like${(p.likes||[]).includes(uid)?' on':''}" data-like="${p.id}" aria-label="إعجاب" aria-pressed="${(p.likes||[]).includes(uid)}">${ic('heart')}<span>${(p.likes||[]).length}</span></button><button class="call" aria-label="تواصل" data-n="${esc(p.n||'')}" data-ph="${p.ph}">${ic('tel')}</button>${p.uid===uid||p.ph===me.ph?`<button data-del="${p.id}">تعطات، احذفها</button>`:''}</div></article>`).join('')||'<p>ما كاين والو هنا. كون أنت الأول وانشر حاجة.</p>';
+  const list=posts.filter(p=>(me.guest&&(!me.wil||p.wil===me.wil)||!me.guest&&p.wil===me.wil&&(!near||norm(p.hay)===norm(me.hay)))&&(cat==='الكل'||p.c===cat)&&(!!me.g&&p.g===me.g||p.uid===uid));
+  $('list').innerHTML=list.map(p=>`<article class="post"><div class="pic">${p.img?`<img src="${p.img}" alt="">`:ic(p.c)}</div><div class="body"><b>${esc(p.t)}</b><small>${esc(p.d)}</small><small>${p.n?esc(p.n)+'، ':''}${me.guest&&!me.wil&&p.wil?esc(p.wil)+'، ':''}${esc(p.hay||'')}</small><button class="like${(p.likes||[]).includes(uid)?' on':''}" data-like="${p.id}" aria-label="إعجاب" aria-pressed="${(p.likes||[]).includes(uid)}">${ic('heart')}<span>${(p.likes||[]).length}</span></button><button class="call" aria-label="تواصل" data-n="${esc(p.n||'')}" data-ph="${p.ph}">${ic('tel')}</button>${p.uid===uid?`<button data-del="${p.id}">تعطات، احذفها</button>`:''}</div></article>`).join('')||'<p>ما كاين والو هنا. كون أنت الأول وانشر حاجة.</p>';
 }
 const need=()=>{if(!uid)throw new Error('offline')};
-const getDonor=async ph=>{need();const d=await db.collection('users').doc(ph).get();return d.exists?d.data():null};
-const putDonor=async m=>{need();
-  const ref=db.collection('users').doc(m.ph),old=await getDonor(m.ph),data={name:m.name,wil:m.wil,hay:m.hay,...(m.g&&{g:m.g})};
-  if(!old)await ref.set(data);
-  await db.collection('links').doc(uid).set({ph:m.ph,name:m.name});
-  if(old)await ref.set(data);
-};
+const putDonor=async m=>{need();await db.collection('users').doc(uid).set({name:m.name,wil:m.wil,hay:m.hay,g:m.g})};
 $('save').onclick=async()=>{
   const fail=t=>$('err').textContent=t;
-  const nm=$('nm').value.trim(),ph=$('phone').value.replace(/\s/g,'');
+  const nm=$('nm').value.trim();
+  if(!isG(firebase.auth().currentUser))return fail('لازم تدخل بحساب Google');
   if(!nm)return fail('اكتب اسمك');
-  if(!/^0[567]\d{8}$/.test(ph))return fail('اكتب رقم صحيح: 10 أرقام يبدا بـ 05 أو 06 أو 07');
+  const hay=$('hay').value==='+'?$('hay2').value.trim():$('hay').value;
+  if(!hay)return fail('اختار الحي ولا اكتب اسمو');
+  if(!$('gen').value)return fail('اختار الجنس: رجل ولا امرأة');
+  if($('hay').value==='+'){const a=load('nk_hay',{}),w=$('wil').value;a[w]=[...(a[w]||[]),hay];store('nk_hay',a)}
   fail('');$('save').disabled=true;
   try{
-    if($('loc').hidden){
-      const old=await getDonor(ph);
-      if(!old){$('loc').hidden=false;return fail('أول مرة: اختار الولاية والحي')}
-      if(norm(old.name)!==norm(nm))return fail('الاسم ما يطابقش هذا الرقم');
-      me={name:old.name,ph,wil:old.wil,hay:old.hay,g:old.g};
-    }else{
-      const hay=$('hay').value==='+'?$('hay2').value.trim():$('hay').value;
-      if(!hay)return fail('اختار الحي ولا اكتب اسمو');
-      if(!$('gen').value)return fail('اختار الجنس: رجل ولا امرأة');
-      if($('hay').value==='+'){const a=load('nk_hay',{}),w=$('wil').value;a[w]=[...(a[w]||[]),hay];store('nk_hay',a)}
-      me={name:nm,ph,wil:$('wil').value,hay,g:$('gen').value};
-    }
-    await putDonor(me);store('nk_me',me);render();show('feed');
-  }catch(e){fail('ما قدرناش ندخلوك، تأكد من الأنترنت ومن الاسم والرقم')}
+    const next={name:nm,wil:$('wil').value,hay,g:$('gen').value};
+    await putDonor(next);me=next;store('nk_me2',me);render();show('feed');
+  }catch(e){fail('ما قدرناش نسجلوك، تأكد من الأنترنت')}
   finally{$('save').disabled=false}
 };
-$('edit').onclick=()=>{$('loc').hidden=false;$('nm').readOnly=$('phone').readOnly=true;$('nm').value=me.name||'';$('phone').value=me.ph;$('wil').value=me.wil;fillHay(me.hay);$('gen').value=me.g||'';$('gen').disabled=!!me.g;show('setup')};
+$('edit').onclick=()=>{$('loc').hidden=false;$('nm').readOnly=true;$('nm').value=me.name||'';$('wil').value=me.wil;fillHay(me.hay);$('gen').value=me.g||'';$('gen').disabled=!!me.g;show('setup')};
 $('home').onclick=()=>{cat='الكل';render();scrollTo(0,0)};
-$('add').onclick=()=>show('new');
+$('add').onclick=()=>{$('pph').value=load('nk_ph','');show('new')};
 $('back').onclick=()=>show('feed');
-$('gwil').onchange=()=>{me.wil=$('gwil').value;store('nk_me',me);render()};
+$('gwil').onchange=()=>{me.wil=$('gwil').value;store('nk_me2',me);render()};
 $('near').onclick=()=>{near=true;render()};
 $('all').onclick=()=>{near=false;render()};
 $('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(c){cat=c;render()}};
@@ -337,9 +332,12 @@ $('pub').onclick=async()=>{
   if(!t)return $('err2').textContent='اكتب واش راك تعرض';
   let img;try{img=await shrink($('img').files[0])}catch(e){return $('err2').textContent='الصورة ما تقراتش، جرب وحدة أخرى'}
   if(!uid)return $('err2').textContent='ما كاينش اتصال، تأكد من الأنترنت';
+  const ph=$('pph').value.replace(/\s/g,'');
+  if(!/^0[567]\d{8}$/.test(ph))return $('err2').textContent='اكتب رقم صحيح: 10 أرقام يبدا بـ 05 أو 06 أو 07';
+  store('nk_ph',ph);
   $('pub').disabled=true;
   try{
-    await db.collection('posts').add({c:$('cat').value,t,d:$('desc').value.trim(),img,n:me.name,ph:me.ph,wil:me.wil,hay:me.hay,g:me.g,uid,ts:firebase.firestore.FieldValue.serverTimestamp()});
+    await db.collection('posts').add({c:$('cat').value,t,d:$('desc').value.trim(),img,n:me.name,ph,wil:me.wil,hay:me.hay,g:me.g,uid,ts:firebase.firestore.FieldValue.serverTimestamp()});
     $('err2').textContent=$('ttl').value=$('desc').value=$('img').value='';cat='الكل';show('feed');
   }catch(e){$('err2').textContent='ما تنشرش المنشور، عاود جرب'}
   $('pub').disabled=false;
@@ -365,9 +363,30 @@ $('big').onclick=e=>{const l=e.target.closest('[data-like]');if(l){src=$('list')
 /*endbig*/
 /*welcome*/
 document.head.insertAdjacentHTML('beforeend','<style>.hello{text-align:center;padding-top:18vh}.hello p{font-size:1.2rem;line-height:2;color:var(--ink)}.guest [data-del]{display:none}</style>');
-const asDonor=()=>{$('gen').value='';$('gen').disabled=false;$('loc').hidden=true;$('nm').readOnly=$('phone').readOnly=false;show('setup')};
+const say=t=>{$('ct').innerHTML='<p>'+t+'</p><form method="dialog"><button class="wide">أغلق</button></form>';$('ct').showModal()};
+const googleSignIn=async()=>{
+  const cap=window.Capacitor;
+  if(cap&&cap.isNativePlatform()){
+    const r=await cap.Plugins.FirebaseAuthentication.signInWithGoogle();
+    return firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken));
+  }
+  return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+};
+let entering=false;
+const asDonor=async()=>{
+  if(entering)return;entering=true;
+  try{
+    let u=firebase.auth().currentUser;
+    if(!isG(u))u=(await googleSignIn()).user;
+    uid=u.uid;
+    const d=await db.collection('users').doc(uid).get();
+    if(d.exists){me=d.data();store('nk_me2',me);cat='الكل';render();show('feed')}
+    else{$('nm').value=(u.displayName||'').slice(0,30);$('nm').readOnly=false;$('gen').value='';$('gen').disabled=false;$('loc').hidden=false;$('err').textContent='';show('setup')}
+  }catch(e){console.error(e);say('ما قدرناش ندخلوك بـ Google، عاود جرب')}
+  finally{entering=false}
+};
 $('go').onclick=()=>{store('nk_seen',1);show('choose')};
-$('guest').onclick=()=>{me={guest:true};store('nk_me',me);near=false;cat='الكل';render();show('feed')};
+$('guest').onclick=()=>{me={guest:true};store('nk_me2',me);near=false;cat='الكل';render();show('feed')};
 $('donor').onclick=asDonor;
 $('save').insertAdjacentHTML('afterend','<button class="wide" id="ret">رجوع</button>');
 $('ret').onclick=()=>show(me&&(me.name||me.guest)?'feed':'choose');
@@ -384,7 +403,7 @@ h.onclick=()=>$('intro').classList.add('open');h.onkeydown=e=>{if(e.key==='Enter
   $('edit').lastChild.textContent='الإعدادات';
   $('edit').querySelector('path').setAttribute('d','M10.3 2h3.4l.5 2.700 1.700.7 2.300-1.600 2.400 2.400-1.600 2.300.7 1.700 2.700.5v3.400l-2.700.5-.7 1.700 1.600 2.300-2.400 2.400-2.300-1.600-1.700.7-.5 2.700h-3.400l-.5-2.700-1.700-.7-2.300 1.600-2.400-2.400 1.600-2.300-.7-1.700L2 13.700v-3.400l2.700-.5.7-1.700-1.600-2.300 2.400-2.400 2.300 1.600 1.700-.7zM12 8.500a3.500 3.500 0 1 0 .1 0z');
   $('edit').onclick=()=>{
-    $('who').textContent=me.guest?'راك داخل كزائر':me.name+' - '+me.ph;
+    $('who').textContent=me.guest?'راك داخل كزائر':me.name;
     $('oplace').textContent=me.guest?'دخول كمتبرع':'تبديل الولاية والحي';
     $('opt').showModal();
   };
@@ -393,7 +412,11 @@ h.onclick=()=>$('intro').classList.add('open');h.onkeydown=e=>{if(e.key==='Enter
     const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme=dark?'light':'dark';store('nk_theme',root.dataset.theme);
   };
-  $('oout').onclick=()=>{store('nk_me',null);location.reload()};
+  $('oout').onclick=async()=>{
+    store('nk_me2',null);store('nk_ph','');
+    try{const c=window.Capacitor;if(c&&c.isNativePlatform())await c.Plugins.FirebaseAuthentication.signOut();await firebase.auth().signOut()}catch(e){}
+    location.reload();
+  };
 }
 /*endsettings*/
 /*mine*/
@@ -405,7 +428,7 @@ h.onclick=()=>$('intro').classList.add('open');h.onkeydown=e=>{if(e.key==='Enter
   $('omine').onclick=()=>{
     $('opt').close();$('mlist').innerHTML='<p>راني نجيب فيهم...</p>';$('mine').showModal();
     if(off)off();
-    off=db.collection('posts').where('ph','==',me.ph).onSnapshot(q=>{
+    off=db.collection('posts').where('uid','==',uid).onSnapshot(q=>{
       $('mlist').innerHTML=q.docs.map(x=>{const p=x.data();return `<div class="row">${okImg(p.img)?`<img src="${p.img}" alt="">`:ic(p.c)}<div><b>${esc(p.t)}</b><small>${esc(p.c)} - ${(p.likes||[]).length} إعجاب</small></div><button data-rm="${esc(x.id)}">احذف</button></div>`}).join('')||'<p>مازال ما نشرت والو.</p>';
     },()=>$('mlist').innerHTML='<p>ما قدرناش نجيبو المنشورات.</p>');
   };
@@ -543,7 +566,7 @@ $('who').after($('gbox'));$('gbox').style.padding='0';
   const gd=$('gd'),ask=()=>{if(me&&(me.guest||me.name)&&!me.g&&!gd.open)gd.showModal()};
   gd.oncancel=e=>e.preventDefault();
   gd.onclose=()=>setTimeout(ask);
-  gd.onclick=e=>{const g=e.target.dataset.g;if(!g)return;me.g=g;store('nk_me',me);gd.close();render();if(!me.guest)putDonor(me).catch(()=>{})};
+  gd.onclick=e=>{const g=e.target.dataset.g;if(!g)return;me.g=g;store('nk_me2',me);gd.close();render();if(!me.guest)putDonor(me).catch(()=>{})};
   const draw=render;
   render=()=>{draw();ask()};
   ask();

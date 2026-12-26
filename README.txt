@@ -17,3 +17,11 @@ GPS: بعد npx cap add android، زيد هذي السطور في android/app/sr
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
 مهم: انشر firestore.rules الجديدة في Firebase (فيها حقل الجنس).
+
+
+=== الدخول بـ Google ===
+1. Firebase > Authentication > Sign-in method: فعّل Google و خلي Anonymous مفعل.
+2. Project settings > Add app > Android: الاسم dz.naskhir.app، وزيد بصمة SHA-1 (في SHA1.txt).
+3. نزّل google-services.json وحطو في جذر المشروع.
+4. انشر firestore.rules الجديدة.
+(في البناء بالحاسوب: انسخ google-services.json إلى android/app/، وزيد rgcfaIncludeGoogle = true في android/variables.gradle، وانسخ debug.keystore إلى ~/.android/)

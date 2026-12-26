@@ -4,9 +4,15 @@
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.0.0",
-    "@capacitor/android": "^6.0.0"
+    "@capacitor/android": "^6.0.0",
+    "firebase": "10.12.2",
+    "@capacitor-firebase/authentication": "^6.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.0.0"
+  },
+  "scripts": {
+    "vendor": "node -e \"const f=require('fs');f.mkdirSync('www/vendor',{recursive:true});for(const m of ['app','auth','firestore'])f.copyFileSync('node_modules/firebase/firebase-'+m+'-compat.js','www/vendor/firebase-'+m+'-compat.js')\"",
+    "postinstall": "npm run vendor"
   }
 }
