@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ناس الخير</string>
+    <string name="title_activity_main">ناس الخير</string>
+    <string name="package_name">dz.naskhir.app</string>
+    <string name="custom_url_scheme">dz.naskhir.app</string>
+</resources>
